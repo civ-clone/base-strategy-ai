@@ -4,6 +4,7 @@ import Memory from '../Memory';
 import Path from '@civ-clone/core-world-path/Path';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import { canEnter } from '@civ-clone/core-unit/Rules/CanEnter';
 import reachableTiles from './reachable';
 
 // Returns whether `unit` took the mission: it qualifies and has a path to one of the mission's targets, the nearest
@@ -32,8 +33,12 @@ export const pursue = (
   let reachable: Set<Tile> | null | undefined;
 
   for (const targetTile of ranked) {
-    // Already there: a search would find nothing worth following.
-    if (targetTile === unit.tile()) {
+    // Already there: a search would find nothing worth following. Nor where the rules keep the unit out (`CanEnter`),
+    //  where no route leads (civ-clone/web-renderer#1897).
+    if (
+      targetTile === unit.tile() ||
+      !canEnter(unit, targetTile, undefined, dependencies.ruleRegistry)
+    ) {
       continue;
     }
 
