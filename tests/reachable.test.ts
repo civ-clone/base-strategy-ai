@@ -139,6 +139,29 @@ describe('pursue', (): void => {
     expect(targets).empty;
   });
 
+  // civ-clone/web-renderer#1897: judged from the target's neighbours, not from where the unit stands.
+  it('should keep a target a rule refuses only from where the unit stands now', async (): Promise<void> => {
+    const { addPlayer, addUnit, dependencies, world } = await continents(),
+      player = addPlayer(),
+      memory = createMemory(),
+      unit = addUnit(Warrior, player, 0, 0),
+      target = world.get(1, 2),
+      targets = [target];
+
+    dependencies.ruleRegistry.register(
+      new CanEnter(
+        new Criterion(
+          (other: Unit, to: Tile, from: Tile): boolean =>
+            to === target && from === unit.tile()
+        ),
+        new Effect((): boolean => false)
+      )
+    );
+
+    expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
+    expect(targets).empty;
+  });
+
   // civ-clone/web-renderer#1897
   it('should skip a target the rules keep the unit out of, without searching for a route to it', async (): Promise<void> => {
     const { addPlayer, addUnit, dependencies, world } = await continents(),
