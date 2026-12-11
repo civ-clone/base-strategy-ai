@@ -3,7 +3,12 @@
 import Land from '@civ-clone/base-unit-type-land/Land';
 import Naval from '@civ-clone/base-unit-type-naval/Naval';
 import Tile from '@civ-clone/core-world/Tile';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
 import Unit from '@civ-clone/core-unit/Unit';
+import { canEnter } from '@civ-clone/core-unit/Rules/CanEnter';
 
 // Whether `unit` can move onto a tile, by its terrain alone: land for a land unit, water for a ship. `null` for any
 //  other unit, which can move onto any tile.
@@ -76,5 +81,18 @@ export const reachableTiles = (unit: Unit, turn?: number): Set<Tile> | null => {
 
   return reached;
 };
+
+// Whether the rules (`CanEnter`, core-unit 0.1.34) would let `unit` enter `tile` at the end of a route: from at least
+//  one of its neighbours, as a route there could end with a step from any of them. A target further off than the
+//  next step is judged so, not from where the unit stands, as a rule may care where a unit steps in from
+//  (civ-clone/web-renderer#1897). With no `CanEnter` rule registered, this is one lookup of the registry's own list.
+export const mayEnter = (
+  unit: Unit,
+  tile: Tile,
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
+): boolean =>
+  tile
+    .getNeighbours()
+    .some((from: Tile): boolean => canEnter(unit, tile, from, ruleRegistry));
 
 export default reachableTiles;
