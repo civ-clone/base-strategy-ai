@@ -26,8 +26,30 @@ export interface TargetBoard {
   undefendedCities: Tile[];
 }
 
+// How a worker's way to its city site is going: the fewest tiles it has had left to go and the turn it first did, both
+//  begun again when it's sent a longer way round than any yet, and the most it has had.
+export interface SiteJourney {
+  target: Tile;
+  left: number;
+  longest: number;
+  since: number;
+}
+
+// A worker that keeps giving city sites up: where it first did, how many times it has near there, and the turn until
+//  which it does other work.
+export interface BoxedIn {
+  tile: Tile;
+  times: number;
+  until: number;
+}
+
 export interface Memory {
+  boxedIn: Map<Unit, BoxedIn>;
   lastUnitMoves: Map<Unit, Tile[]>;
+  // How each worker's way to its city site is going, and the sites each has given up, with the turn it may choose them
+  //  again (`simple-ai-client`'s `lib/Unit/settlerWork`).
+  siteJourneys: Map<Unit, SiteJourney>;
+  sitesGivenUp: Map<Unit, Map<Tile, number>>;
   // The turn the survey last filled `targets` for, or `null` until it first does: a memory that has never surveyed is
   //  a new one, such as a computer player's in a game just loaded (`lib/Turn/surveyTargets`).
   surveyedTurn: number | null;
@@ -48,7 +70,10 @@ export const claimedTiles = (memory: Memory): Set<Tile> =>
 
 // Drops everything remembered about `unit`.
 export const forgetUnit = (memory: Memory, unit: Unit): void => {
+  memory.boxedIn.delete(unit);
   memory.lastUnitMoves.delete(unit);
+  memory.siteJourneys.delete(unit);
+  memory.sitesGivenUp.delete(unit);
   memory.unitPathData.delete(unit);
   memory.unitTargetData.delete(unit);
 };
@@ -56,15 +81,24 @@ export const forgetUnit = (memory: Memory, unit: Unit): void => {
 // Drops what's remembered about units that have since been destroyed, however that happened (in combat, founding a
 //  city, disbanded, lost at sea), so the maps don't grow for ever and a dead unit's path or target claims no tile.
 export const forgetDestroyedUnits = (memory: Memory): void =>
-  [memory.lastUnitMoves, memory.unitTargetData, memory.unitPathData].forEach(
-    (map: Map<Unit, unknown>): void =>
-      [...map.keys()]
-        .filter((unit: Unit): boolean => unit.destroyed())
-        .forEach((unit: Unit): boolean => map.delete(unit))
+  [
+    memory.boxedIn,
+    memory.lastUnitMoves,
+    memory.siteJourneys,
+    memory.sitesGivenUp,
+    memory.unitTargetData,
+    memory.unitPathData,
+  ].forEach((map: Map<Unit, unknown>): void =>
+    [...map.keys()]
+      .filter((unit: Unit): boolean => unit.destroyed())
+      .forEach((unit: Unit): boolean => map.delete(unit))
   );
 
 export const createMemory = (): Memory => ({
+  boxedIn: new Map(),
   lastUnitMoves: new Map(),
+  siteJourneys: new Map(),
+  sitesGivenUp: new Map(),
   surveyedTurn: null,
   targets: {
     citiesToLiberate: [],
