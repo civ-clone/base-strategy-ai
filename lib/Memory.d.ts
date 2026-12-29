@@ -12,8 +12,15 @@ export interface TargetBoard {
   seaTilesToExplore: Tile[];
   undefendedCities: Tile[];
 }
+export interface SiteJourney {
+  target: Tile;
+  left: number;
+  since: number;
+}
 export interface Memory {
   lastUnitMoves: Map<Unit, Tile[]>;
+  siteJourneys: Map<Unit, SiteJourney>;
+  sitesGivenUp: Map<Unit, Map<Tile, number>>;
   surveyedTurn: number | null;
   targets: TargetBoard;
   uncalmedCities: Map<City, UncalmedReason>;
