@@ -1,10 +1,10 @@
 // Generic: a mission, a kind of target a unit may set off for, and how a unit sets off for the nearest it can reach.
 import Dependencies from '../Dependencies';
 import Memory from '../Memory';
+import Path from '@civ-clone/core-world-path/Path';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import reachableTiles, { mayEnter } from './reachable';
-import routeSearch from './routeSearch';
 
 // Returns whether `unit` took the mission: it qualifies and has a path to one of the mission's targets, the nearest
 //  it can reach. Otherwise the next mission is tried.
@@ -31,8 +31,6 @@ export const pursue = (
   // Only worked out if there's a target to check.
   let reachable: Set<Tile> | null | undefined;
 
-  const routeTo = routeSearch(dependencies, unit);
-
   for (const targetTile of ranked) {
     // Already there: a search would find nothing worth following. Nor where the rules keep the unit out (`CanEnter`),
     //  where no route leads (civ-clone/web-renderer#1897).
@@ -52,7 +50,12 @@ export const pursue = (
       continue;
     }
 
-    const path = routeTo(targetTile);
+    const path = Path.for(
+      unit,
+      unit.tile(),
+      targetTile,
+      dependencies.pathFinderRegistry
+    );
 
     if (path) {
       list.splice(list.indexOf(targetTile), 1);

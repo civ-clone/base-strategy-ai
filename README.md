@@ -12,8 +12,6 @@ See civ-clone/web-renderer#153, #198 and #200.
 - `lib/Turn/surveyTargets`: the start-of-turn survey that refills the target board, saved as a `StrategyNote`
   (`simple-ai-client:survey`, kept from before the split so saved games resume).
 - `lib/Unit/mission`: `Mission`, `nearest` and `pursue`, how a unit sets off for the nearest target it can reach.
-- `lib/Unit/routeSearch`: a unit's routes to one target after another, as `Path.for` finds them, without searching again
-  for what a search that found no route already showed out of reach.
 - `lib/Unit/unitTurnContext`, `Strategies/lib/unitTurnContextFor`: what a unit's turn reads once, shared by the unit
   strategies. `unit.actions()` creates `Action`s, whose ids are part of the game's state, so it's read once per turn.
 - `lib/actionLookup`, `lib/Unit/orders`, `lib/Unit/reachable`, `Strategies/lib/AIStrategy`,

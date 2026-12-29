@@ -9,7 +9,6 @@ export * from './lib/Unit/followPath';
 export * from './lib/Unit/mission';
 export * from './lib/Unit/orders';
 export * from './lib/Unit/reachable';
-export * from './lib/Unit/routeSearch';
 export * from './lib/Unit/unitTurnContext';
 export * from './PlayerActions/UnitOrder';
 export * from './Rules/CitySite';
