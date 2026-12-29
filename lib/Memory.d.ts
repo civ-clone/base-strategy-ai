@@ -15,9 +15,16 @@ export interface TargetBoard {
 export interface SiteJourney {
   target: Tile;
   left: number;
+  longest: number;
   since: number;
 }
+export interface BoxedIn {
+  tile: Tile;
+  times: number;
+  until: number;
+}
 export interface Memory {
+  boxedIn: Map<Unit, BoxedIn>;
   lastUnitMoves: Map<Unit, Tile[]>;
   siteJourneys: Map<Unit, SiteJourney>;
   sitesGivenUp: Map<Unit, Map<Tile, number>>;

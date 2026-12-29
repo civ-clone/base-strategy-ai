@@ -32,7 +32,8 @@ players settle as they always have.
 One more, asked by the shared AI, which spends its treasury as it always has with none registered (Civ1's).
 
 - `Rules/ProductionFunding`: `(city, treasury)`, the shields a computer player pays towards what a city is building this
-  turn, and what they cost, in place of buying whole builds.
+  turn, and what they cost, in place of buying whole builds. Either may be less than 0, for
+  shields the build has no need of, sold back.
 
 ## Standing orders
 

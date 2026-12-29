@@ -4,9 +4,9 @@ import Rule from '@civ-clone/core-rule/Rule';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 
 export interface Funding {
-  // What goes towards what the city is building.
+  // What goes towards what the city is building. Less than 0 takes shields out: more than the build needs, given back.
   shields: number;
-  // What it costs the treasury.
+  // What it costs the treasury, or less than 0 for what it's paid for them.
   cost: number;
 }
 
