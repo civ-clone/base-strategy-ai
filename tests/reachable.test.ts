@@ -6,6 +6,7 @@ import Path from '@civ-clone/core-world-path/Path';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
+import { instance as unitRegistryInstance } from '@civ-clone/core-unit/UnitRegistry';
 import { createMemory } from '../lib/Memory';
 import pursue from '../lib/Unit/mission';
 import reachableTiles from '../lib/Unit/reachable';
@@ -179,22 +180,101 @@ describe('pursue', (): void => {
     );
 
     const searchedFor: Tile[] = [],
-      pathFor = Path.for;
+      search = Path.search;
 
-    Path.for = (...args: Parameters<typeof Path.for>) => {
+    Path.search = (...args: Parameters<typeof Path.search>) => {
       searchedFor.push(args[2]);
 
-      return pathFor(...args);
+      return search(...args);
     };
 
     try {
       expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
     } finally {
-      Path.for = pathFor;
+      Path.search = search;
     }
 
     expect(at(searchedFor)).to.deep.equal(at([next]));
     expect(memory.unitPathData.get(unit)!.end() === next).true;
     expect(at(targets)).to.deep.equal(at([kept]));
+  });
+
+  // A rival's units across the only way through, on one landmass: each target past them had a search of its own over
+  //  everywhere the unit can go.
+  it('should search once to find the way through is held, however many targets are past it', async (): Promise<void> => {
+    // A strip of Grassland, three tiles high, with Ocean at the ends and along the bottom.
+    const { addPlayer, addUnit, dependencies, world } = await testGame(
+        '1O8G1O'.repeat(3) + '10O'.repeat(3),
+        6,
+        10
+      ),
+      player = addPlayer(),
+      rival = addPlayer(),
+      memory = createMemory(),
+      unit = addUnit(Warrior, player, 1, 1),
+      // Where a path finder made by `Path.search` looks for them.
+      held = [0, 1, 2].map((y: number): Unit => addUnit(Warrior, rival, 4, y)),
+      wall = held.map((unit: Unit): Tile => unit.tile()),
+      past = [6, 7, 8].flatMap((x: number): Tile[] =>
+        [0, 1, 2].map((y: number): Tile => world.get(x, y))
+      ),
+      searchedFor: Tile[] = [],
+      search = Path.search;
+
+    Path.search = (...args: Parameters<typeof Path.search>) => {
+      searchedFor.push(args[2]);
+
+      return search(...args);
+    };
+
+    unitRegistryInstance.register(...held);
+
+    try {
+      const targets = [...past, wall[1]];
+
+      // The one it can reach is a rival's own tile, beside where it can go: last, and still found.
+      expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
+      expect(at(targets)).to.deep.equal(at(past));
+    } finally {
+      Path.search = search;
+      unitRegistryInstance.unregister(...held);
+    }
+
+    expect(at(searchedFor)).to.deep.equal(at([past[0], wall[1]]));
+    expect(memory.unitPathData.get(unit)!.end() === wall[1]).true;
+  });
+
+  it('should still search for a target beside where it can go at a corner alone', async (): Promise<void> => {
+    // The unit's tile touches the rival's only diagonally, and nothing else but a target it can't reach.
+    //   0123456
+    // 0 OOOOOOO
+    // 1 OGOOOGO
+    // 2 OOGOOOO
+    // 3 OOOOOOO
+    const { addPlayer, addUnit, dependencies, world } = await testGame(
+        '8O1G3O1G3O1G11O',
+        4,
+        7
+      ),
+      player = addPlayer(),
+      memory = createMemory(),
+      unit = addUnit(Warrior, player, 1, 1),
+      held = addUnit(Warrior, addPlayer(), 2, 2),
+      beyond = world.get(5, 1),
+      targets = [beyond, held.tile()],
+      reachable = reachableTiles(unit, dependencies.turn.value())!;
+
+    // So that it's searched for first, and not found.
+    reachable.add(beyond);
+    unitRegistryInstance.register(held);
+
+    try {
+      expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
+    } finally {
+      unitRegistryInstance.unregister(held);
+    }
+
+    expect(memory.unitPathData.get(unit)!.end() === held.tile()).true;
+    expect(at(targets)).to.deep.equal(at([beyond]));
   });
 });

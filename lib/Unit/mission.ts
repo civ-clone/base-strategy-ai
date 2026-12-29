@@ -19,6 +19,11 @@ export const nearest =
   (a: Tile, b: Tile): number =>
     a.distanceFrom(unit.tile()) - b.distanceFrom(unit.tile());
 
+// Whether a route that can pass through `tiles` can end at `tile`: where it ends may be a tile it couldn't pass through.
+const isNear = (tiles: ReadonlySet<Tile>, tile: Tile): boolean =>
+  tiles.has(tile) ||
+  tile.getNeighbours().some((neighbour: Tile): boolean => tiles.has(neighbour));
+
 // Sets `unit` off for the first target in `ranked` it has a path to, and takes that target off `list`. Returns whether
 //  there was one. `ranked` is sometimes `list` itself, sorted in place, and sometimes a sorted copy of part of it.
 export const pursue = (
@@ -29,7 +34,10 @@ export const pursue = (
   ranked: Tile[]
 ): boolean => {
   // Only worked out if there's a target to check.
-  let reachable: Set<Tile> | null | undefined;
+  let reachable: Set<Tile> | null | undefined,
+    // Where a search that found no route says the unit can go, past what holds it in (another player's units, cities or
+    //  borders), which its terrain says nothing of.
+    explored: ReadonlySet<Tile> | null = null;
 
   for (const targetTile of ranked) {
     // Already there: a search would find nothing worth following. Nor where the rules keep the unit out (`CanEnter`),
@@ -50,19 +58,26 @@ export const pursue = (
       continue;
     }
 
-    const path = Path.for(
+    // Nor beside anywhere it can go. Each such target had a search of its own, over all of the same tiles again.
+    if (explored !== null && !isNear(explored, targetTile)) {
+      continue;
+    }
+
+    const search = Path.search(
       unit,
       unit.tile(),
       targetTile,
       dependencies.pathFinderRegistry
     );
 
-    if (path) {
+    if (search.path) {
       list.splice(list.indexOf(targetTile), 1);
-      memory.unitPathData.set(unit, path);
+      memory.unitPathData.set(unit, search.path);
 
       return true;
     }
+
+    explored = search.explored;
   }
 
   return false;
