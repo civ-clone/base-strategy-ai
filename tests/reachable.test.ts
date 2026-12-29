@@ -1,7 +1,9 @@
 import { Trireme, Warrior } from '@civ-clone/civ1-unit/Units';
+import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import Dependencies from '../lib/Dependencies';
 import Path from '@civ-clone/core-world-path/Path';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -178,20 +180,28 @@ describe('pursue', (): void => {
       )
     );
 
-    const searchedFor: Tile[] = [],
-      pathFor = Path.for;
+    const searchedFor: Tile[] = [];
 
-    Path.for = (...args: Parameters<typeof Path.for>) => {
-      searchedFor.push(args[2]);
+    class Finder extends BasePathFinder {
+      generate(): Path {
+        searchedFor.push(this.end());
 
-      return pathFor(...args);
-    };
-
-    try {
-      expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
-    } finally {
-      Path.for = pathFor;
+        return super.generate();
+      }
     }
+
+    expect(
+      pursue(
+        {
+          ...dependencies,
+          pathFinderRegistry: { entries: () => [Finder] },
+        } as unknown as Dependencies,
+        memory,
+        unit,
+        targets,
+        [...targets]
+      )
+    ).true;
 
     expect(at(searchedFor)).to.deep.equal(at([next]));
     expect(memory.unitPathData.get(unit)!.end() === next).true;

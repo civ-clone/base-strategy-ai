@@ -25,6 +25,7 @@ __exportStar(require("./lib/Unit/followPath"), exports);
 __exportStar(require("./lib/Unit/mission"), exports);
 __exportStar(require("./lib/Unit/orders"), exports);
 __exportStar(require("./lib/Unit/reachable"), exports);
+__exportStar(require("./lib/Unit/routeSearch"), exports);
 __exportStar(require("./lib/Unit/unitTurnContext"), exports);
 __exportStar(require("./PlayerActions/UnitOrder"), exports);
 __exportStar(require("./Rules/CitySite"), exports);
