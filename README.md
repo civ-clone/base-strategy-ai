@@ -27,6 +27,8 @@ players settle as they always have.
 - `Rules/TerrainWorkersWanted`: `(player)`, how many of a player's Settlers work the land rather than found cities.
 - `Rules/SettlersFirst`: `(city)`, whether a city builds Settlers before anything but a missing defender.
 
+`Rules/ScienceRateWanted`, `(player, state)`, is asked the same way for the science rate a computer player sets.
+
 ## Standing orders
 
 A standing order runs a strategy for one of a player's units, such as a human player's automated explorer:
