@@ -17,6 +17,16 @@ See civ-clone/web-renderer#153, #198 and #200.
 - `lib/actionLookup`, `lib/Unit/orders`, `lib/Unit/reachable`, `Strategies/lib/AIStrategy`,
   `Strategies/lib/isUnitAction`: smaller helpers.
 
+## How a rule set has computer players settle
+
+Three rules a rule set may answer from its own game, asked by nothing here. With none registered (Civ1's), computer
+players settle as they always have.
+
+- `Rules/CitySite`: `(player, tile)`, how good a site for a city a tile is, and whether it's a `crowded` one, taken only
+  for want of another. Registering any has Settlers go to a site they can reach before they work the land.
+- `Rules/TerrainWorkersWanted`: `(player)`, how many of a player's Settlers work the land rather than found cities.
+- `Rules/SettlersFirst`: `(city)`, whether a city builds Settlers before anything but a missing defender.
+
 ## Standing orders
 
 A standing order runs a strategy for one of a player's units, such as a human player's automated explorer:
