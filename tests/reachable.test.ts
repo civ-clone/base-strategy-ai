@@ -243,4 +243,38 @@ describe('pursue', (): void => {
     expect(at(searchedFor)).to.deep.equal(at([past[0], wall[1]]));
     expect(memory.unitPathData.get(unit)!.end() === wall[1]).true;
   });
+
+  it('should still search for a target beside where it can go at a corner alone', async (): Promise<void> => {
+    // The unit's tile touches the rival's only diagonally, and nothing else but a target it can't reach.
+    //   0123456
+    // 0 OOOOOOO
+    // 1 OGOOOGO
+    // 2 OOGOOOO
+    // 3 OOOOOOO
+    const { addPlayer, addUnit, dependencies, world } = await testGame(
+        '8O1G3O1G3O1G11O',
+        4,
+        7
+      ),
+      player = addPlayer(),
+      memory = createMemory(),
+      unit = addUnit(Warrior, player, 1, 1),
+      held = addUnit(Warrior, addPlayer(), 2, 2),
+      beyond = world.get(5, 1),
+      targets = [beyond, held.tile()],
+      reachable = reachableTiles(unit, dependencies.turn.value())!;
+
+    // So that it's searched for first, and not found.
+    reachable.add(beyond);
+    unitRegistryInstance.register(held);
+
+    try {
+      expect(pursue(dependencies, memory, unit, targets, [...targets])).true;
+    } finally {
+      unitRegistryInstance.unregister(held);
+    }
+
+    expect(memory.unitPathData.get(unit)!.end() === held.tile()).true;
+    expect(at(targets)).to.deep.equal(at([beyond]));
+  });
 });
