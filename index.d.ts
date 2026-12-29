@@ -13,6 +13,7 @@ export * from './lib/Unit/unitTurnContext';
 export * from './PlayerActions/UnitOrder';
 export * from './Rules/CitySite';
 export * from './Rules/ProductionFunding';
+export * from './Rules/ScienceRateWanted';
 export * from './Rules/SettlersFirst';
 export * from './Rules/TerrainWorkersWanted';
 export * from './Strategies/lib/AIStrategy';

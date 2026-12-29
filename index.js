@@ -29,6 +29,7 @@ __exportStar(require("./lib/Unit/unitTurnContext"), exports);
 __exportStar(require("./PlayerActions/UnitOrder"), exports);
 __exportStar(require("./Rules/CitySite"), exports);
 __exportStar(require("./Rules/ProductionFunding"), exports);
+__exportStar(require("./Rules/ScienceRateWanted"), exports);
 __exportStar(require("./Rules/SettlersFirst"), exports);
 __exportStar(require("./Rules/TerrainWorkersWanted"), exports);
 __exportStar(require("./Strategies/lib/AIStrategy"), exports);
