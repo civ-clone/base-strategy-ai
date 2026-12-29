@@ -27,6 +27,14 @@ players settle as they always have.
 - `Rules/TerrainWorkersWanted`: `(player)`, how many of a player's Settlers work the land rather than found cities.
 - `Rules/SettlersFirst`: `(city)`, whether a city builds Settlers before anything but a missing defender.
 
+## How a rule set has computer players produce
+
+Two more, asked by the shared AI, which chooses for itself with none registered (Civ1's).
+
+- `Rules/ProductionFunding`: `(city, treasury)`, the shields a computer player pays towards what a city is building this
+  turn, and what they cost, in place of buying whole builds.
+- `Rules/BuildsSpaceshipParts`: `(city)`, whether a city builds a part for its player's ship next.
+
 ## Standing orders
 
 A standing order runs a strategy for one of a player's units, such as a human player's automated explorer:
