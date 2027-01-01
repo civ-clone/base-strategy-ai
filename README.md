@@ -19,8 +19,8 @@ See civ-clone/web-renderer#153, #198 and #200.
 
 ## How a rule set has computer players settle
 
-Three rules a rule set may answer from its own game, asked by nothing here. With none registered (Civ1's), computer
-players settle as they always have.
+Four rules a rule set may answer from its own game, asked by nothing here. With none registered (Civ1's), computer
+players settle and build as they always have.
 
 - `Rules/CitySite`: `(player, tile)`, how good a site for a city a tile is, and whether it's a `crowded` one, taken only
   for want of another. Registering any has Settlers go to a site they can reach before they work the land.
