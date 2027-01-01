@@ -113,6 +113,7 @@ import {
 } from './MemoryRegistry';
 import { Game } from '@civ-clone/core-game/Game';
 import { instance as rngInstance } from '@civ-clone/core-random';
+import { unitsSeenBy } from '@civ-clone/base-unit-seen/lib/view';
 
 // Everything here is shared by every player: the player a routine acts for is always passed alongside, never kept here.
 export interface Dependencies {
@@ -185,7 +186,9 @@ export const createDependencies = (
   ...dependencies,
 });
 
-// The game's registries, as the strategies take them.
+// The game's registries, as the strategies take them. The units are those that whoever's turn it is knows of: where the
+//  rules hide some from others (`Seen`: a submarine), a computer player doesn't plan round one it hasn't found, and nor
+//  does a player's unit that explores by itself. Where they hide none, that's all of them.
 export const dependenciesFor = (game: Game): Dependencies =>
   createDependencies({
     availableSpecialistRegistry: game.availableSpecialists,
@@ -214,7 +217,11 @@ export const dependenciesFor = (game: Game): Dependencies =>
     traitRegistry: game.traits,
     turn: game.turn,
     unitImprovementRegistry: game.unitImprovements,
-    unitRegistry: game.units,
+    unitRegistry: unitsSeenBy(
+      game.units,
+      game.rules,
+      () => game.currentPlayers.entries()[0] ?? null
+    ),
     workedTileRegistry: game.workedTiles,
   });
 

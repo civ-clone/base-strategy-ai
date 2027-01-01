@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-strategy-ai",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "The generic toolkit the computer players' strategies are built on: dependencies, memory, knowledge, the survey, missions, and standing orders for a player's units.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/base-strategy-ai.git",
@@ -47,6 +47,7 @@
     "@civ-clone/base-unit-action-move": "^0.1.0",
     "@civ-clone/base-unit-action-no-orders": "^0.1.0",
     "@civ-clone/base-unit-action-unload": "^0.1.0",
+    "@civ-clone/base-unit-seen": "^0.1.1",
     "@civ-clone/base-unit-type-land": "^0.1.0",
     "@civ-clone/base-unit-type-naval": "^0.1.0",
     "@civ-clone/core-city": "^0.1.0",
