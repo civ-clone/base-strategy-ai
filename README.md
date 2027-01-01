@@ -26,6 +26,8 @@ players settle as they always have.
   for want of another. Registering any has Settlers go to a site they can reach before they work the land.
 - `Rules/TerrainWorkersWanted`: `(player)`, how many of a player's Settlers work the land rather than found cities.
 - `Rules/SettlersFirst`: `(city)`, whether a city builds Settlers before anything but a missing defender.
+- `Rules/UnitsWanted`: `(city, offers)`, a unit a city should want beyond those every computer player counts, such as a
+  gun, with how much and how many.
 
 ## How a rule set has computer players produce
 

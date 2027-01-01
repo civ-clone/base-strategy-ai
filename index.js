@@ -31,6 +31,7 @@ __exportStar(require("./Rules/CitySite"), exports);
 __exportStar(require("./Rules/ProductionFunding"), exports);
 __exportStar(require("./Rules/ScienceRateWanted"), exports);
 __exportStar(require("./Rules/SettlersFirst"), exports);
+__exportStar(require("./Rules/UnitsWanted"), exports);
 __exportStar(require("./Rules/TerrainWorkersWanted"), exports);
 __exportStar(require("./Strategies/lib/AIStrategy"), exports);
 __exportStar(require("./Strategies/lib/OrderStrategy"), exports);

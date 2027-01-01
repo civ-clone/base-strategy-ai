@@ -15,6 +15,7 @@ export * from './Rules/CitySite';
 export * from './Rules/ProductionFunding';
 export * from './Rules/ScienceRateWanted';
 export * from './Rules/SettlersFirst';
+export * from './Rules/UnitsWanted';
 export * from './Rules/TerrainWorkersWanted';
 export * from './Strategies/lib/AIStrategy';
 export * from './Strategies/lib/OrderStrategy';
