@@ -29,6 +29,11 @@ players settle and build as they always have.
 - `Rules/UnitsWanted`: `(city, offers)`, a unit a city should want beyond those every computer player counts, such as a
   gun, with how much and how many.
 
+## How a rule set has computer players judge a battle
+
+- `Rules/BattleOdds`: `(attacker, defender, attack, defence)`, how likely the attacker is to win, for a rule set whose
+  battles don't go as Civilization II's do.
+
 ## How a rule set has computer players produce
 
 One more, asked by the shared AI, which spends its treasury as it always has with none registered (Civ1's).

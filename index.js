@@ -27,6 +27,7 @@ __exportStar(require("./lib/Unit/orders"), exports);
 __exportStar(require("./lib/Unit/reachable"), exports);
 __exportStar(require("./lib/Unit/unitTurnContext"), exports);
 __exportStar(require("./PlayerActions/UnitOrder"), exports);
+__exportStar(require("./Rules/BattleOdds"), exports);
 __exportStar(require("./Rules/CitySite"), exports);
 __exportStar(require("./Rules/ProductionFunding"), exports);
 __exportStar(require("./Rules/ScienceRateWanted"), exports);
