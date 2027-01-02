@@ -62,5 +62,7 @@ A standing order runs a strategy for one of a player's units, such as a human pl
   memory, synchronously, taking only moves (never attacking, capturing or negotiating), and honouring
   `Knowledge#canReturnAfter`. It returns `'arrived'`, `'blocked'` (the path is forgotten), `'threatened'` or
   `'out-of-moves'` (the rest of the path is kept).
+- `lib/Unit/giveOrder`: `giveOrder(unit, to, Type)` gives the unit the order of `Type` it has for that tile, if any, and
+  says whether that changed anything, so that a strategy doesn't give it the same one again and again.
 - `lib/Unit/enemyAdjacent`: `enemyAdjacent(dependencies, player, unit)`, whether another player's unit is on any tile
   the unit can see, the test that wakes a sleeping unit.
