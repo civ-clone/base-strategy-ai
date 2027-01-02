@@ -4,6 +4,9 @@ import CitySite, {
   judgesCitySites,
 } from '../Rules/CitySite';
 import SettlersFirst, { settlersFirst } from '../Rules/SettlersFirst';
+import Attacker, { isAttackerBy } from '../Rules/Attacker';
+import ExplorersWanted, { explorersWanted } from '../Rules/ExplorersWanted';
+import UnitWorth, { unitWorth } from '../Rules/UnitWorth';
 import TerrainWorkersWanted, {
   terrainWorkersWanted,
 } from '../Rules/TerrainWorkersWanted';
@@ -12,6 +15,8 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Player from '@civ-clone/core-player/Player';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
+import { Defence } from '@civ-clone/core-unit/Yields';
 import { expect } from 'chai';
 
 const player = {} as Player,
@@ -35,6 +40,21 @@ describe('the rules a rule set settles by', (): void => {
     expect(citySiteWorth(ruleRegistry, player, tile)).equal(null);
     expect(terrainWorkersWanted(ruleRegistry, player)).equal(null);
     expect(settlersFirst(ruleRegistry, city)).equal(false);
+    expect(explorersWanted(ruleRegistry, player)).equal(null);
+    expect(unitWorth(ruleRegistry, city, Unit, Defence, 3)).equal(3);
+    expect(isAttackerBy(ruleRegistry, Unit, 2, 1)).equal(true);
+    expect(isAttackerBy(ruleRegistry, Unit, 2, 2)).equal(false);
+  });
+
+  it('should use a unit to attack where the rule set says so, whatever its strengths', (): void => {
+    const ruleRegistry = new RuleRegistry(),
+      answer = (is: boolean): void =>
+        ruleRegistry.register(new Attacker(new Effect(() => is)));
+
+    answer(false);
+    expect(isAttackerBy(ruleRegistry, Unit, 2, 1)).equal(false);
+    answer(true);
+    expect(isAttackerBy(ruleRegistry, Unit, 1, 1)).equal(true);
   });
 
   it('should take the best worth, one that is not crowded first, and nothing worth 0', (): void => {
@@ -75,5 +95,24 @@ describe('the rules a rule set settles by', (): void => {
 
     expect(terrainWorkersWanted(ruleRegistry, player)).equal(2);
     expect(settlersFirst(ruleRegistry, city)).equal(true);
+  });
+
+  it('should keep to the fewest explorers any rule asks for, and the most a unit is worth to any', (): void => {
+    const ruleRegistry = new RuleRegistry();
+
+    ruleRegistry.register(
+      new ExplorersWanted(new Effect((): number => 3)),
+      new ExplorersWanted(new Effect((): number => 1)),
+      new UnitWorth(new Effect((): number => 0)),
+      new UnitWorth(
+        new Effect(
+          (city: City, UnitType: unknown, YieldType: unknown, strength) =>
+            strength ** 2
+        )
+      )
+    );
+
+    expect(explorersWanted(ruleRegistry, player)).equal(1);
+    expect(unitWorth(ruleRegistry, city, Unit, Defence, 3)).equal(9);
   });
 });

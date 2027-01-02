@@ -19,15 +19,20 @@ See civ-clone/web-renderer#153, #198 and #200.
 
 ## How a rule set has computer players settle
 
-Four rules a rule set may answer from its own game, asked by nothing here. With none registered (Civ1's), computer
+Seven rules a rule set may answer from its own game, asked by nothing here. With none registered (Civ1's), computer
 players settle and build as they always have.
 
 - `Rules/CitySite`: `(player, tile)`, how good a site for a city a tile is, and whether it's a `crowded` one, taken only
   for want of another. Registering any has Settlers go to a site they can reach before they work the land.
 - `Rules/TerrainWorkersWanted`: `(player)`, how many of a player's Settlers work the land rather than found cities.
+- `Rules/ExplorersWanted`: `(player)`, the most of a player's units out exploring at once.
 - `Rules/SettlersFirst`: `(city)`, whether a city builds Settlers before anything but a missing defender.
 - `Rules/UnitsWanted`: `(city, offers)`, a unit a city should want beyond those every computer player counts, such as a
   gun, with how much and how many.
+- `Rules/Attacker`: `(UnitType)`, whether a type of unit is for attacking rather than defending, where its two strengths
+  don't tell.
+- `Rules/UnitWorth`: `(city, UnitType, YieldType, strength)`, what a type of unit is worth for attacking or defending,
+  to be weighed against its cost, where two weak ones don't make up for a strong one.
 
 ## How a rule set has computer players judge a battle
 
